@@ -1,0 +1,17 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+app=".build/RepublicIDE.app"
+root="$app/Contents"
+mkdir -p "$root/MacOS" "$root/Helpers" "$root/Resources"
+cp Resources/Info.plist "$root/"
+cp Resources/kite_save.py "$root/Resources/"
+cp Resources/kite_index.py "$root/Resources/"
+cp Resources/AppIcon.icns "$root/Resources/"
+cp Resources/使用说明.txt "$root/Resources/"
+./swift-build.sh -Osize -whole-module-optimization Tools/AskPass.swift -o "$root/Helpers/AskPass"
+./swift-build.sh -Osize -whole-module-optimization Sources/*.swift -o "$root/MacOS/RepublicIDE"
+codesign -f -s - --identifier app.kitedesk.askpass "$root/Helpers/AskPass"
+codesign -f -s - "$app"
+codesign --verify --deep --strict "$app"
+echo "完成  $PWD/$app"
